@@ -136,6 +136,7 @@ ruff = "*"
 no-build-isolation = ["isce3"]
 
 [tool.pixi.feature.isce3-dev.dependencies]
+"ruamel.yaml" = "*"
 pip = "*"
 setuptools = "*"
 setuptools_scm = "*"
@@ -163,10 +164,24 @@ pytest-cov = "*"
 pytest-console-scripts = "*"
 ruff = "*"
 scikit-build-core = "*" # Added for alternative install - isce3 custom build
-ruamel = "*"
 scipy = "!=1.10.0"
 shapely = ">=2"
 yamale = "*"
+# ---- Add MultiRTC runtime dependencies
+boto3 = "*"
+burst2safe = "*" 
+h5netcdf = "*"
+lmfit = "*"
+lxml = "*"
+matplotlib = "*"
+pandas = "*"
+pyproj = "*"
+requests = "*"
+sarpy = "*"
+scikit-image = "*"
+tqdm = "*"
+urllib3 = "*"
+
 
 [tool.pixi.feature.pycharm.dependencies]
 pixi-pycharm = "*"
@@ -209,13 +224,16 @@ depends-on = ["install-radar"]
 
 
 [tool.pixi.feature.isce3-dev.tasks.install-isce3]
+env = { CXXFLAGS = "-DH5_USE_110_API", CMAKE_ARGS = "-DCMAKE_IGNORE_PREFIX_PATH=/home/mmaganini/anaconda3" }  # Inserted to prevent wheel build failures from HDF5. 
 cmd = [
     "python",
     "-m",
     "pip",
     "install",
     "--no-build-isolation",
-    "git+https://github.com/isce-framework/isce3.git",
+    "--force-reinstall",
+    "--no-deps",
+    "git+https://github.com/forrestfwilliams/isce3.git@pfa",
 ]
 
 [tool.pixi.feature.isce3-dev.target.linux-64.dependencies]

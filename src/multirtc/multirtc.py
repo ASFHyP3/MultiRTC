@@ -79,7 +79,7 @@ def run_multirtc(
         dem_path = input_dir / 'dem.tif'
         dem.download_opera_dem_for_footprint(dem_path, slc.footprint)
     dem.validate_dem(dem_path, slc.footprint)
-    geogrid = slc.create_geogrid(spacing_meters=resolution)
+    geogrid = slc.create_geogrid(spacing_meters=resolution, dem_path=dem_path)
     if slc.supports_rtc:
         opts = RtcOptions(
             dem_path=str(dem_path),

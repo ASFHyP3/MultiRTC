@@ -43,11 +43,14 @@ I have done my best to accurately reflect the support status of each SAR image t
    cd MultiRTC
    ```
 3. Setup the development environment
+
    ```bash
     pixi install -e default
    ```
 
-    This default installation will download isce3 directly from conda-forge. If you would prefer to build your own isce3, you can use the alternate installation. If an environment is active (inlcuding base), you must run `conda deactivate` first
+    This default installation will download isce3 directly from conda-forge. Because isce3 does not yet support polar format algorithm (PFA) sar data, data of this type requires the alternate installation below. 
+    
+    If you would prefer to build your own isce3, you can use the alternate installation. If an environment is active (inlcuding base), you must run `conda deactivate` first
     ```bash 
     pixi run -e isce3-dev install-editable
     ```
@@ -74,6 +77,8 @@ Where `PLATFORM` is the name of the satellite platform (currently `S1`, `CAPELLA
 
 Output RTC pixel values represent gamma0 power.
 
+If you receive this error: `AttributeError: module 'isce3.product' has no attribute 'PolarGridParameters'. Did you mean: 'RadarGridParameters'?`, you have likely tried to run Polar Format Algorithm (PFA) data with the default installation. Use the alternate installation shown in Step 3 of the Installation instructions. 
+
 To create an image that is geocoded but not radiometricly corrected, use the `geocoded` flag instead:
 
 ```bash
@@ -81,26 +86,6 @@ multirtc geocode PLATFORM SLC-GRANULE --resolution RESOLUTION --work-dir WORK-DI
 ```
 
 Output geocoded pixel values represent sigma0 power.
-
-### Running via Docker
-In addition to the main python interface, I've also provided an experimental docker container that contains full support for polar grid format SICD data. Encapsulating this functionality in a docker container is ncessary for now because it requires re-compiling a development version of ISCE3. The docker container can be run using a similar interface, with exception of needing to pass your EarthData credentials and the need to pass a mounted volume with an `input` and `output` directory inside:
-
-```bash
-docker run -it --rm \
-    -e EARTHDATA_USERNAME=YOUR_USERNAME_HERE \
-    -e EARTHDATA_PASSWORD=YOUR_PASSWORD_HERE \
-    -v ~/LOCAL_PATH/PROJECT:/home/conda/PROJECT \
-    ghcr.io/forrestfwilliams/multirtc:VERSION.pfa \
-    rtc PLATFORM SLC-GRANULE --resolution RESOLUTION --work-dir PROJECT
-```
-The local `project1` directory can be a name of your choosing and should have the structure:
-```
-PROJECT/
-    |--input/
-        |--input.slc (if needed)
-    |--output/
-```
-If you're encountering `permission denied` errors when running the container, make sure that the input and output folders are owned by the same group and user IDs that the container uses (`chown -R 1000:1000 ~/LOCAL_PATH/PROJECT`).
 
 ### Output Layers
 MultiRTC outputs one main RTC image and seven metadata images as GeoTIFFs. All layers follow the naming schema `{FILEID}_{DATASET}.tif`, with the main RTC image omiting the `_{DATASET}` component. The layers are as follows:
